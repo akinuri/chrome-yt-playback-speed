@@ -1,41 +1,21 @@
-let speed = null;
+// Passes the saved speed to page.js, and saves speed changes made in YouTube's player
+let saveTimer;
 
-/** @param {HTMLVideoElement} video */
-function applySpeed(video) {
-    if (speed === null) {
-        return;
-    }
-    // Live streams stay at 1x: going faster runs out of buffer and stalls
-    const isLive = video.closest(".html5-video-player")?.querySelector(".ytp-live");
-    const target = isLive ? 1 : speed;
-    if (video.playbackRate !== target) {
-        video.playbackRate = target;
-    }
+/** @param {number} speed */
+function sendSpeed(speed) {
+    // Earlier versions could save up to 4x
+    document.dispatchEvent(new CustomEvent("playback-speed-set", { detail: Math.min(speed, 2) }));
 }
 
-/** @param {number} value */
-function setSpeed(value) {
-    speed = value;
-    document.querySelectorAll("video").forEach(applySpeed);
-}
-
-// YouTube resets the speed between videos, so reapply it whenever it could have changed
-for (const type of ["loadedmetadata", "play", "ratechange"]) {
-    document.addEventListener(
-        type,
-        (e) => {
-            if (e.target instanceof HTMLVideoElement) {
-                applySpeed(e.target);
-            }
-        },
-        true
-    );
-}
+document.addEventListener("playback-speed-changed", (e) => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => chrome.storage.local.set({ playbackSpeed: e.detail }), 200);
+});
 
 chrome.storage.onChanged.addListener((changes) => {
     if (changes.playbackSpeed) {
-        setSpeed(changes.playbackSpeed.newValue ?? 1);
+        sendSpeed(changes.playbackSpeed.newValue ?? 1);
     }
 });
 
-chrome.storage.local.get({ playbackSpeed: 1 }).then((saved) => setSpeed(saved.playbackSpeed));
+chrome.storage.local.get({ playbackSpeed: 1 }).then((saved) => sendSpeed(saved.playbackSpeed));

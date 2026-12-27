@@ -9,18 +9,19 @@ Chrome extension that plays every YouTube video at one speed. Set it once and it
 4. Reload any YouTube tabs that were already open.
 
 ## Usage
-Click the extension icon and drag the slider, or scroll over the popup. Range is 0.25x to 4x.
+Click the extension icon and drag the slider, or scroll over the popup. Range is 0.25x to 2x.
 
-This overrides YouTube's own speed menu and shortcuts. Live streams always play at 1x, since going faster makes them stall.
+It stays in step with YouTube's own speed menu: change the speed in either place and the other follows. Live streams start at 1x, since going faster makes them stall. Ads are not affected.
 
 ## How it works
-[content.js](content.js) sets the saved speed on every video and reapplies it whenever YouTube changes it.
+[page.js](page.js) sets the saved speed through YouTube's player and notices when you change it there. [content.js](content.js) connects it to the saved setting.
 
 It runs only on `www.youtube.com`. The speed is stored locally. No data is collected and no network requests are made.
 
 ## Files
 - [manifest.json](manifest.json) - extension manifest (MV3)
-- [content.js](content.js) - the content script
+- [page.js](page.js) - talks to YouTube's player
+- [content.js](content.js) - loads and saves the speed
 - [popup.html](popup.html), [popup.css](popup.css), [popup.js](popup.js) - the speed slider
 - [icons/](icons) - extension icons
 - [store/](store) - Chrome Web Store listing text and images
